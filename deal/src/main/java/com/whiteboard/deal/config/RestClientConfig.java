@@ -9,9 +9,8 @@ import org.springframework.web.client.RestClient;
 public class RestClientConfig {
 
     @Bean
-    public RestClient calculatorRestClient(@Value("${calculator.url}") String calculatorUrl) {
-        return RestClient.builder()
-                .baseUrl(calculatorUrl)
-                .build();
+    public RestClient calculatorRestClient(RestClient.Builder builder,
+                                           @Value("${calculator.url}") String calculatorUrl) {
+        return builder.baseUrl(calculatorUrl).build();
     }
 }

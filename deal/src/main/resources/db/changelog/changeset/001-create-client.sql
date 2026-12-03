@@ -8,4 +8,3 @@ CREATE TABLE client (
     email VARCHAR(255) NOT NULL,
     passport_id JSONB NOT NULL
 );
-

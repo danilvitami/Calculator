@@ -10,4 +10,3 @@ CREATE TABLE credit (
     insurance_enabled BOOLEAN NOT NULL,
     salary_client BOOLEAN NOT NULL
 );
-
