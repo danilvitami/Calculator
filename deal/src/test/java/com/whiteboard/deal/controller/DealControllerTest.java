@@ -40,7 +40,6 @@ class DealControllerTest {
     void createStatement_shouldReturn200AndOffers() throws Exception {
         UUID statementId = UUID.randomUUID();
         LoanStatementRequestDto request = buildRequest();
-
         LoanOfferDto offer = buildOffer(statementId);
 
         when(dealService.createStatement(any(LoanStatementRequestDto.class)))

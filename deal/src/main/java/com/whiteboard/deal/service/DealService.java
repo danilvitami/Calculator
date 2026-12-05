@@ -3,11 +3,11 @@ package com.whiteboard.deal.service;
 import com.whiteboard.deal.dto.CreditDto;
 import com.whiteboard.deal.dto.LoanOfferDto;
 import com.whiteboard.deal.dto.LoanStatementRequestDto;
-import com.whiteboard.deal.dto.PassportDto;
 import com.whiteboard.deal.dto.ScoringDataDto;
 import com.whiteboard.deal.dto.StatementStatusHistoryDto;
 import com.whiteboard.deal.entity.Client;
 import com.whiteboard.deal.entity.Credit;
+import com.whiteboard.deal.entity.Passport;
 import com.whiteboard.deal.entity.Statement;
 import com.whiteboard.deal.enums.ApplicationStatus;
 import com.whiteboard.deal.enums.ChangeType;
@@ -36,7 +36,7 @@ public class DealService {
 
     @Transactional
     public List<LoanOfferDto> createStatement(LoanStatementRequestDto request) {
-        log.info("Начало создания заявки для клиента {} {}", request.getLastName(), request.getFirstName());
+        log.info("Начало создания заявки: amount={}, term={}", request.getAmount(), request.getTerm());
 
         Client client = Client.builder()
                 .firstName(request.getFirstName())
@@ -44,7 +44,7 @@ public class DealService {
                 .middleName(request.getMiddleName())
                 .birthDate(request.getBirthdate())
                 .email(request.getEmail())
-                .passport(PassportDto.builder()
+                .passport(Passport.builder()
                         .series(request.getPassportSeries())
                         .number(request.getPassportNumber())
                         .build())
@@ -52,19 +52,11 @@ public class DealService {
         client = clientRepository.save(client);
         log.info("Клиент сохранён с id={}", client.getClientId());
 
-        List<StatementStatusHistoryDto> history = new ArrayList<>();
-        history.add(StatementStatusHistoryDto.builder()
-                .status(ApplicationStatus.PREAPPROVAL)
-                .time(LocalDateTime.now())
-                .changeType(ChangeType.AUTOMATIC)
-                .build());
-
         Statement statement = Statement.builder()
                 .client(client)
-                .status(ApplicationStatus.PREAPPROVAL)
                 .creationDate(LocalDateTime.now())
-                .statusHistory(history)
                 .build();
+        addStatusHistory(statement, ApplicationStatus.PREAPPROVAL, ChangeType.AUTOMATIC);
         statement = statementRepository.save(statement);
         log.info("Заявка создана с id={}, статус={}", statement.getStatementId(), statement.getStatus());
 
@@ -89,18 +81,8 @@ public class DealService {
         Statement statement = statementRepository.findById(offer.getStatementId())
                 .orElseThrow(() -> new StatementNotFoundException("Заявка не найдена: " + offer.getStatementId()));
 
-        List<StatementStatusHistoryDto> history = statement.getStatusHistory() != null
-                ? new ArrayList<>(statement.getStatusHistory())
-                : new ArrayList<>();
-
-        statement.setStatus(ApplicationStatus.APPROVED);
-        history.add(StatementStatusHistoryDto.builder()
-                .status(ApplicationStatus.APPROVED)
-                .time(LocalDateTime.now())
-                .changeType(ChangeType.MANUAL)
-                .build());
+        addStatusHistory(statement, ApplicationStatus.APPROVED, ChangeType.MANUAL);
         statement.setAppliedOffer(offer);
-        statement.setStatusHistory(history);
         statementRepository.save(statement);
         log.info("Заявка id={} обновлена: статус={}, выбранное предложение сохранено",
                 statement.getStatementId(), statement.getStatus());
@@ -127,16 +109,23 @@ public class DealService {
         log.info("Кредит сохранён с id={}", credit.getCreditId());
 
         statement.setCredit(credit);
-        statement.setStatus(ApplicationStatus.CC_APPROVED);
-        history.add(StatementStatusHistoryDto.builder()
-                .status(ApplicationStatus.CC_APPROVED)
-                .time(LocalDateTime.now())
-                .changeType(ChangeType.AUTOMATIC)
-                .build());
-        statement.setStatusHistory(history);
+        addStatusHistory(statement, ApplicationStatus.CC_APPROVED, ChangeType.AUTOMATIC);
         statementRepository.save(statement);
         log.info("Заявка id={} переведена в статус={}, привязан creditId={}",
                 statement.getStatementId(), statement.getStatus(), credit.getCreditId());
+    }
+
+    private void addStatusHistory(Statement statement, ApplicationStatus status, ChangeType changeType) {
+        List<StatementStatusHistoryDto> history = statement.getStatusHistory() != null
+                ? new ArrayList<>(statement.getStatusHistory())
+                : new ArrayList<>();
+        history.add(StatementStatusHistoryDto.builder()
+                .status(status)
+                .time(LocalDateTime.now())
+                .changeType(changeType)
+                .build());
+        statement.setStatus(status);
+        statement.setStatusHistory(history);
     }
 
     private ScoringDataDto buildScoringData(Client client, LoanOfferDto offer) {

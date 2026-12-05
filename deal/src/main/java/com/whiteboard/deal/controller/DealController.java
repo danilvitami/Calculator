@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,11 +36,9 @@ public class DealController {
             @ApiResponse(responseCode = "400", description = "Некорректные входные данные")
     })
     @PostMapping("/statement")
-    public List<LoanOfferDto> createStatement(@Valid @RequestBody LoanStatementRequestDto request) {
-        log.info("POST /deal/statement: amount={}, term={}, email={}, client={} {}",
-                request.getAmount(), request.getTerm(), request.getEmail(),
-                request.getLastName(), request.getFirstName());
-        return dealService.createStatement(request);
+    public ResponseEntity<List<LoanOfferDto>> createStatement(@Valid @RequestBody LoanStatementRequestDto request) {
+        log.info("POST /deal/statement: amount={}, term={}", request.getAmount(), request.getTerm());
+        return ResponseEntity.ok(dealService.createStatement(request));
     }
 
     @Operation(
@@ -52,9 +51,10 @@ public class DealController {
             @ApiResponse(responseCode = "404", description = "Заявка не найдена")
     })
     @PostMapping("/offer/select")
-    public void selectOffer(@Valid @RequestBody LoanOfferDto offer) {
+    public ResponseEntity<Void> selectOffer(@Valid @RequestBody LoanOfferDto offer) {
         log.info("POST /deal/offer/select: statementId={}, requestedAmount={}, term={}, rate={}",
                 offer.getStatementId(), offer.getRequestedAmount(), offer.getTerm(), offer.getRate());
         dealService.selectOffer(offer);
+        return ResponseEntity.ok().build();
     }
 }

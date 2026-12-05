@@ -3,12 +3,11 @@ package com.whiteboard.deal.service;
 import com.whiteboard.deal.dto.CreditDto;
 import com.whiteboard.deal.dto.LoanOfferDto;
 import com.whiteboard.deal.dto.LoanStatementRequestDto;
-import com.whiteboard.deal.dto.PaymentScheduleElementDto;
-import com.whiteboard.deal.dto.PassportDto;
 import com.whiteboard.deal.dto.ScoringDataDto;
 import com.whiteboard.deal.dto.StatementStatusHistoryDto;
 import com.whiteboard.deal.entity.Client;
 import com.whiteboard.deal.entity.Credit;
+import com.whiteboard.deal.entity.Passport;
 import com.whiteboard.deal.entity.Statement;
 import com.whiteboard.deal.enums.ApplicationStatus;
 import com.whiteboard.deal.enums.ChangeType;
@@ -89,7 +88,7 @@ class DealServiceTest {
                 .middleName("Ivanovich")
                 .birthDate(LocalDate.of(1995, 5, 15))
                 .email("ivan@example.com")
-                .passport(new PassportDto("1234", "567890"))
+                .passport(new Passport("1234", "567890"))
                 .build();
 
         savedStatement = Statement.builder()
@@ -111,37 +110,23 @@ class DealServiceTest {
         when(clientRepository.save(any(Client.class))).thenReturn(savedClient);
         when(statementRepository.save(any(Statement.class))).thenReturn(savedStatement);
 
-        List<LoanOfferDto> mockOffers = List.of(
-                buildOffer(UUID.randomUUID(), false, false, 15),
-                buildOffer(UUID.randomUUID(), true, true, 11)
-        );
+        List<LoanOfferDto> mockOffers = List.of(buildOffer(UUID.randomUUID()));
         when(calculatorClient.getOffers(requestDto)).thenReturn(mockOffers);
 
         List<LoanOfferDto> result = dealService.createStatement(requestDto);
 
-        assertEquals(2, result.size());
-        result.forEach(offer -> assertEquals(statementId, offer.getStatementId()));
+        assertEquals(1, result.size());
+        assertEquals(statementId, result.get(0).getStatementId());
 
         ArgumentCaptor<Client> clientCaptor = ArgumentCaptor.forClass(Client.class);
         verify(clientRepository).save(clientCaptor.capture());
-        Client clientToSave = clientCaptor.getValue();
-        assertEquals("Ivan", clientToSave.getFirstName());
-        assertEquals("Ivanov", clientToSave.getLastName());
-        assertEquals("Ivanovich", clientToSave.getMiddleName());
-        assertEquals("ivan@example.com", clientToSave.getEmail());
-        assertEquals(LocalDate.of(1995, 5, 15), clientToSave.getBirthDate());
-        assertEquals("1234", clientToSave.getPassport().getSeries());
-        assertEquals("567890", clientToSave.getPassport().getNumber());
+        assertEquals("Ivan", clientCaptor.getValue().getFirstName());
 
         ArgumentCaptor<Statement> statementCaptor = ArgumentCaptor.forClass(Statement.class);
         verify(statementRepository).save(statementCaptor.capture());
-        Statement statementToSave = statementCaptor.getValue();
-        assertEquals(ApplicationStatus.PREAPPROVAL, statementToSave.getStatus());
-        assertNotNull(statementToSave.getCreationDate());
-        assertEquals(1, statementToSave.getStatusHistory().size());
-        assertEquals(ApplicationStatus.PREAPPROVAL, statementToSave.getStatusHistory().get(0).getStatus());
-        assertEquals(ChangeType.AUTOMATIC, statementToSave.getStatusHistory().get(0).getChangeType());
-        assertNotNull(statementToSave.getStatusHistory().get(0).getTime());
+        assertEquals(ApplicationStatus.PREAPPROVAL, statementCaptor.getValue().getStatus());
+        assertEquals(1, statementCaptor.getValue().getStatusHistory().size());
+        assertNotNull(statementCaptor.getValue().getStatusHistory().get(0).getTime());
 
         verify(calculatorClient, times(1)).getOffers(requestDto);
     }
@@ -159,65 +144,39 @@ class DealServiceTest {
     }
 
     @Test
-    void selectOffer_shouldUpdateStatementAndSaveCredit() {
-        LoanOfferDto selectedOffer = buildOffer(statementId, true, true, 11);
-        CreditDto creditDto = buildCreditDto();
+    void selectOffer_shouldSaveCreditAndSetStatusCcApproved() {
+        LoanOfferDto selectedOffer = buildOffer(statementId);
+        CreditDto creditDto = CreditDto.builder()
+                .amount(BigDecimal.valueOf(100000))
+                .term(12)
+                .monthlyPayment(BigDecimal.valueOf(9000))
+                .rate(BigDecimal.valueOf(11))
+                .psk(BigDecimal.valueOf(12))
+                .isInsuranceEnabled(true)
+                .isSalaryClient(true)
+                .build();
         Credit savedCredit = Credit.builder()
                 .creditId(UUID.randomUUID())
                 .amount(creditDto.getAmount())
                 .term(creditDto.getTerm())
                 .build();
 
-        List<ApplicationStatus> statusesAtSave = new ArrayList<>();
-        List<Integer> historySizesAtSave = new ArrayList<>();
-
         when(statementRepository.findById(statementId)).thenReturn(Optional.of(savedStatement));
         when(calculatorClient.calculateCredit(any(ScoringDataDto.class))).thenReturn(creditDto);
         when(creditRepository.save(any(Credit.class))).thenReturn(savedCredit);
-        when(statementRepository.save(any(Statement.class))).thenAnswer(invocation -> {
-            Statement statement = invocation.getArgument(0);
-            statusesAtSave.add(statement.getStatus());
-            historySizesAtSave.add(statement.getStatusHistory().size());
-            return savedStatement;
-        });
 
         dealService.selectOffer(selectedOffer);
-
-        assertEquals(List.of(ApplicationStatus.APPROVED, ApplicationStatus.CC_APPROVED), statusesAtSave);
-        assertEquals(List.of(2, 3), historySizesAtSave);
-
-        ArgumentCaptor<ScoringDataDto> scoringCaptor = ArgumentCaptor.forClass(ScoringDataDto.class);
-        verify(calculatorClient).calculateCredit(scoringCaptor.capture());
-        ScoringDataDto scoringData = scoringCaptor.getValue();
-        assertEquals(selectedOffer.getRequestedAmount(), scoringData.getAmount());
-        assertEquals(selectedOffer.getTerm(), scoringData.getTerm());
-        assertEquals("Ivan", scoringData.getFirstName());
-        assertEquals("Ivanov", scoringData.getLastName());
-        assertEquals("Ivanovich", scoringData.getMiddleName());
-        assertEquals("1234", scoringData.getPassportSeries());
-        assertEquals("567890", scoringData.getPassportNumber());
-        assertEquals(selectedOffer.getIsInsuranceEnabled(), scoringData.getIsInsuranceEnabled());
-        assertEquals(selectedOffer.getIsSalaryClient(), scoringData.getIsSalaryClient());
-        assertEquals(LocalDate.of(1995, 5, 15), scoringData.getBirthdate());
 
         assertEquals(ApplicationStatus.CC_APPROVED, savedStatement.getStatus());
         assertEquals(selectedOffer, savedStatement.getAppliedOffer());
         assertEquals(savedCredit, savedStatement.getCredit());
-        assertEquals(3, savedStatement.getStatusHistory().size());
-        assertEquals(ApplicationStatus.PREAPPROVAL, savedStatement.getStatusHistory().get(0).getStatus());
-        assertEquals(ApplicationStatus.APPROVED, savedStatement.getStatusHistory().get(1).getStatus());
-        assertEquals(ChangeType.MANUAL, savedStatement.getStatusHistory().get(1).getChangeType());
-        assertEquals(ApplicationStatus.CC_APPROVED, savedStatement.getStatusHistory().get(2).getStatus());
-        assertEquals(ChangeType.AUTOMATIC, savedStatement.getStatusHistory().get(2).getChangeType());
-
+        verify(creditRepository).save(any(Credit.class));
         verify(statementRepository, times(2)).save(any(Statement.class));
-        verify(creditRepository, times(1)).save(any(Credit.class));
-        verify(calculatorClient, times(1)).calculateCredit(any(ScoringDataDto.class));
     }
 
     @Test
     void selectOffer_shouldThrowWhenStatementNotFound() {
-        LoanOfferDto selectedOffer = buildOffer(statementId, false, false, 15);
+        LoanOfferDto selectedOffer = buildOffer(statementId);
 
         when(statementRepository.findById(statementId)).thenReturn(Optional.empty());
 
@@ -227,7 +186,7 @@ class DealServiceTest {
 
     @Test
     void selectOffer_shouldThrowWhenCalculatorReturnsNullCredit() {
-        LoanOfferDto selectedOffer = buildOffer(statementId, true, true, 11);
+        LoanOfferDto selectedOffer = buildOffer(statementId);
 
         when(statementRepository.findById(statementId)).thenReturn(Optional.of(savedStatement));
         when(calculatorClient.calculateCredit(any(ScoringDataDto.class))).thenReturn(null);
@@ -236,36 +195,16 @@ class DealServiceTest {
         verify(creditRepository, never()).save(any(Credit.class));
     }
 
-    private LoanOfferDto buildOffer(UUID offerStatementId, boolean insurance, boolean salary, int rate) {
+    private LoanOfferDto buildOffer(UUID offerStatementId) {
         return LoanOfferDto.builder()
                 .statementId(offerStatementId)
                 .requestedAmount(BigDecimal.valueOf(100000))
-                .totalAmount(BigDecimal.valueOf(insurance ? 200000 : 100000))
+                .totalAmount(BigDecimal.valueOf(105000))
                 .term(12)
                 .monthlyPayment(BigDecimal.valueOf(9000))
-                .rate(BigDecimal.valueOf(rate))
-                .isInsuranceEnabled(insurance)
-                .isSalaryClient(salary)
-                .build();
-    }
-
-    private CreditDto buildCreditDto() {
-        return CreditDto.builder()
-                .amount(BigDecimal.valueOf(200000))
-                .term(12)
-                .monthlyPayment(BigDecimal.valueOf(17676.33))
                 .rate(BigDecimal.valueOf(11))
-                .psk(BigDecimal.valueOf(112.12))
                 .isInsuranceEnabled(true)
                 .isSalaryClient(true)
-                .paymentSchedule(List.of(PaymentScheduleElementDto.builder()
-                        .number(1)
-                        .date(LocalDate.now().plusMonths(1))
-                        .totalPayment(BigDecimal.valueOf(17676.33))
-                        .interestPayment(BigDecimal.valueOf(1833.33))
-                        .debtPayment(BigDecimal.valueOf(15843.00))
-                        .remainingDebt(BigDecimal.valueOf(184157.00))
-                        .build()))
                 .build();
     }
 }

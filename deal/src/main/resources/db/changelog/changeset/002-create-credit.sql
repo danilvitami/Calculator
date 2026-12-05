@@ -1,4 +1,6 @@
+--liquibase formatted sql
 
+--changeset deal:002-create-credit
 CREATE TABLE credit (
     credit_id UUID PRIMARY KEY,
     amount NUMERIC(19, 2) NOT NULL,

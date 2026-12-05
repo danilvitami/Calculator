@@ -20,7 +20,7 @@ public class CalculatorClient {
     private final RestClient calculatorRestClient;
 
     public List<LoanOfferDto> getOffers(LoanStatementRequestDto request) {
-        log.info("Отправка запроса в /calculator/offers для клиента {} {}", request.getLastName(), request.getFirstName());
+        log.info("Отправка запроса в /calculator/offers: amount={}, term={}", request.getAmount(), request.getTerm());
         List<LoanOfferDto> offers = calculatorRestClient.post()
                 .uri("/calculator/offers")
                 .body(request)

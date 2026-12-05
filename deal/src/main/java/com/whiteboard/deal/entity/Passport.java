@@ -1,4 +1,4 @@
-package com.whiteboard.deal.dto;
+package com.whiteboard.deal.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PassportDto {
+public class Passport {
     private String series;
     private String number;
 }

@@ -1,4 +1,6 @@
+--liquibase formatted sql
 
+--changeset deal:003-create-statement
 CREATE TABLE statement (
     statement_id UUID PRIMARY KEY,
     client_id UUID NOT NULL REFERENCES client(client_id),

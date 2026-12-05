@@ -17,9 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,7 +48,7 @@ class CalculatorClientTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void getOffers_shouldReturnOffersList() {
+    void getOffers_shouldReturnOffers() {
         LoanStatementRequestDto request = LoanStatementRequestDto.builder()
                 .amount(BigDecimal.valueOf(100000))
                 .term(12)
@@ -62,35 +60,33 @@ class CalculatorClientTest {
                 .passportNumber("567890")
                 .build();
 
-        List<LoanOfferDto> expected = List.of(
-                LoanOfferDto.builder().rate(BigDecimal.valueOf(15)).build()
-        );
-        when(responseSpec.body(any(ParameterizedTypeReference.class))).thenReturn(expected);
+        List<LoanOfferDto> offers = List.of(LoanOfferDto.builder()
+                .rate(BigDecimal.valueOf(15))
+                .build());
+        when(responseSpec.body(any(ParameterizedTypeReference.class))).thenReturn(offers);
 
-        List<LoanOfferDto> actual = calculatorClient.getOffers(request);
+        List<LoanOfferDto> result = calculatorClient.getOffers(request);
 
-        assertNotNull(actual);
-        assertEquals(1, actual.size());
-        verify(requestBodyUriSpec).uri("/calculator/offers");
+        assertEquals(1, result.size());
+        assertEquals(BigDecimal.valueOf(15), result.get(0).getRate());
     }
 
     @Test
-    void calculateCredit_shouldReturnCreditDto() {
+    void calculateCredit_shouldReturnCredit() {
         ScoringDataDto request = ScoringDataDto.builder()
                 .amount(BigDecimal.valueOf(100000))
                 .term(12)
                 .build();
 
-        CreditDto expected = CreditDto.builder()
+        CreditDto credit = CreditDto.builder()
                 .rate(BigDecimal.valueOf(12))
                 .psk(BigDecimal.valueOf(12.5))
                 .build();
-        when(responseSpec.body(CreditDto.class)).thenReturn(expected);
+        when(responseSpec.body(CreditDto.class)).thenReturn(credit);
 
-        CreditDto actual = calculatorClient.calculateCredit(request);
+        CreditDto result = calculatorClient.calculateCredit(request);
 
-        assertNotNull(actual);
-        assertEquals(BigDecimal.valueOf(12), actual.getRate());
-        verify(requestBodyUriSpec).uri("/calculator/calc");
+        assertEquals(BigDecimal.valueOf(12), result.getRate());
+        assertEquals(BigDecimal.valueOf(12.5), result.getPsk());
     }
 }

@@ -1,4 +1,6 @@
+--liquibase formatted sql
 
+--changeset deal:001-create-client
 CREATE TABLE client (
     client_id UUID PRIMARY KEY,
     last_name VARCHAR(255) NOT NULL,

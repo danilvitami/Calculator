@@ -1,6 +1,5 @@
 package com.whiteboard.deal.entity;
 
-import com.whiteboard.deal.dto.PassportDto;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -48,5 +47,5 @@ public class Client {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "passport_id", columnDefinition = "jsonb")
-    private PassportDto passport;
+    private Passport passport;
 }
