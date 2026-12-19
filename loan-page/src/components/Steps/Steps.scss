@@ -1,0 +1,71 @@
+@use '../../styles/variables' as *;
+
+.steps {
+  margin-top: 48px;
+
+  &__title {
+    margin: 0;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: $color-text;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+  }
+
+  &__number {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $color-step;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: $color-text;
+  }
+
+  &__line {
+    flex: 1;
+    height: 1px;
+    margin-left: 12px;
+    background: $color-line;
+  }
+
+  &__text {
+    margin: 14px 0 0;
+    padding: 0 28px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: $color-text;
+  }
+}
+
+@media (max-width: 720px) {
+  .steps {
+    &__list {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    &__line {
+      display: none;
+    }
+  }
+}

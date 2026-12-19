@@ -1,0 +1,92 @@
+@use '../../styles/variables' as *;
+
+.footer {
+  margin-top: 72px;
+  padding: 44px 0 72px;
+  background: $color-footer;
+
+  &__container {
+    width: 100%;
+    max-width: 992px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  &__logo {
+    width: 96px;
+    height: auto;
+  }
+
+  &__contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  &__phone {
+    font-size: 18px;
+    font-weight: 700;
+    color: $color-text;
+  }
+
+  &__email {
+    font-size: 11px;
+    font-weight: 500;
+    color: $color-dark;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    row-gap: 10px;
+    margin-top: 28px;
+  }
+
+  &__link {
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-dark;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__cookie {
+    margin: 20px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid #fff;
+    font-size: 11px;
+    line-height: 1.5;
+    color: $color-dark;
+  }
+}
+
+@media (max-width: 720px) {
+  .footer {
+    &__top {
+      flex-direction: column;
+    }
+
+    &__contacts {
+      align-items: flex-start;
+    }
+
+    &__nav {
+      column-gap: 16px;
+    }
+  }
+}
