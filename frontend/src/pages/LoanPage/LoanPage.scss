@@ -1,0 +1,16 @@
+@use '@/app/styles/variables' as *;
+
+.loan-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+
+  &__main {
+    flex: 1;
+  }
+
+  &__container {
+    width: min(100% - #{$container-padding * 2}, $container-width);
+    margin: 0 auto;
+  }
+}

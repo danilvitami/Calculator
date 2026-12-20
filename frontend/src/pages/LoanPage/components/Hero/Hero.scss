@@ -1,0 +1,140 @@
+@use '@/app/styles/variables' as *;
+
+.hero {
+  position: relative;
+  min-height: 402px;
+  margin-top: 0;
+  padding: 48px 32px 44px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #dbe1ec 0%, #faefe0 100%);
+
+  &__content {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+  }
+
+  &__title {
+    margin: 0;
+    color: #fff;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__text {
+    margin: 40px 0 0;
+    color: $color-text;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 84px;
+    margin-top: 28px;
+  }
+
+  &__stat {
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  &__stat-value {
+    color: $color-text;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 29px;
+  }
+
+  &__stat-label {
+    color: $color-text;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  &__button {
+    height: 50px;
+    margin-top: 28px;
+    padding: 0 17px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+
+  &__card {
+    position: absolute;
+    top: 50%;
+    right: 106px;
+    width: 380px;
+    max-width: none;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1250px) {
+  .hero {
+    &__card {
+      display: none;
+    }
+
+    &__title {
+      font-size: 44px;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 36px 24px;
+
+    &__content {
+      max-width: 100%;
+    }
+
+    &__title {
+      font-size: 34px;
+    }
+
+    &__text {
+      margin-top: 24px;
+    }
+
+    &__text br {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .hero {
+    min-height: 0;
+    padding: 28px 20px;
+
+    &__title {
+      font-size: 28px;
+    }
+
+    &__stats {
+      gap: 20px 28px;
+      margin-top: 24px;
+    }
+
+    &__stat-value {
+      font-size: 20px;
+      line-height: 24px;
+    }
+
+    &__stat-label {
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &__button {
+      height: 46px;
+      margin-top: 24px;
+      font-size: 14px;
+    }
+  }
+}

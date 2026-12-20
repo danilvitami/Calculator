@@ -1,0 +1,41 @@
+@use '@/app/styles/variables' as *;
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  outline: none;
+
+  &__content {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    z-index: 10;
+    width: 175px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: $color-tooltip;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 14px;
+    transform: translateX(-50%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+
+  &:hover &__content,
+  &:focus-visible &__content {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  &:focus-visible {
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px rgba(0, 60, 255, 0.35);
+  }
+}

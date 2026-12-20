@@ -1,0 +1,26 @@
+@use '@/app/styles/variables' as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: $color-blue;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: $color-blue-hover;
+  }
+
+  &:disabled {
+    background: $color-blue-hover;
+    cursor: not-allowed;
+  }
+}

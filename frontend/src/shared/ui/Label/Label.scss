@@ -1,0 +1,13 @@
+@use '@/app/styles/variables' as *;
+
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: $color-dark;
+
+  &__required {
+    color: $color-red;
+  }
+}

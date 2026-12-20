@@ -1,0 +1,73 @@
+@use '@/app/styles/variables' as *;
+
+.accordion {
+  border-top: 1px solid $color-faq-line;
+
+  &__item {
+    border-bottom: 1px solid $color-faq-line;
+  }
+
+  &__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    min-height: 84px;
+    padding: 20px 32px;
+    border: 0;
+    background: transparent;
+    color: $color-faq-title;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__question-text {
+    flex: 1;
+  }
+
+  &__icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  &__item--open &__icon {
+    transform: rotate(180deg);
+  }
+
+  &__panel {
+    padding: 0 32px 24px;
+  }
+
+  &__answer {
+    margin: 24px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: $color-gold;
+  }
+}
+
+@media (max-width: 560px) {
+  .accordion {
+    &__question {
+      min-height: 64px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &__panel {
+      padding: 0 16px 20px;
+    }
+
+    &__answer {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+  }
+}

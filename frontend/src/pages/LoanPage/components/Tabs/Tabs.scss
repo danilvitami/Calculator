@@ -1,0 +1,53 @@
+@use '@/app/styles/variables' as *;
+
+.tabs {
+  margin-top: 28px;
+
+  &__nav {
+    display: flex;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__item {
+    padding: 0 16px 16px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: $color-gold;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-bottom-color: $color-gold;
+    }
+
+    &--active {
+      border-bottom-color: $color-gold;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .tabs {
+    margin-top: 20px;
+
+    &__nav {
+      flex-wrap: wrap;
+      border-bottom: 0;
+    }
+
+    &__item {
+      margin-bottom: -1px;
+      padding: 0 12px 12px;
+      border-bottom: 1px solid $color-border;
+      font-size: 14px;
+
+      &--active {
+        border-bottom: 2px solid $color-gold;
+      }
+    }
+  }
+}
