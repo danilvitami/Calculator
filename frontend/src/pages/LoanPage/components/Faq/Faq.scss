@@ -1,0 +1,39 @@
+@use '@/app/styles/variables' as *;
+
+.faq {
+  margin-top: 36px;
+
+  &__group + &__group {
+    margin-top: 48px;
+  }
+
+  &__title {
+    margin: 0;
+    color: $color-text;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__list {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 560px) {
+  .faq {
+    margin-top: 24px;
+
+    &__group + &__group {
+      margin-top: 32px;
+    }
+
+    &__title {
+      font-size: 24px;
+    }
+
+    &__list {
+      margin-top: 20px;
+    }
+  }
+}

@@ -1,0 +1,67 @@
+@use '@/app/styles/variables' as *;
+
+.rates {
+  margin-top: 22px;
+
+  &__table {
+    width: 1016px;
+    max-width: 100%;
+    border-collapse: collapse;
+  }
+
+  &__row {
+    border-bottom: 1px solid $color-rates-line;
+  }
+
+  &__name {
+    width: 326px;
+    padding: 21px 24px 21px 0;
+    color: $color-dark;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  &__value {
+    padding: 21px 0;
+    color: $color-dark;
+    font-size: 16px;
+    line-height: 1.4;
+    vertical-align: top;
+    white-space: pre-line;
+  }
+}
+
+@media (max-width: 640px) {
+  .rates {
+    margin-top: 16px;
+
+    &__table,
+    &__row,
+    &__name,
+    &__value {
+      display: block;
+      width: 100%;
+    }
+
+    &__row {
+      padding: 16px 0;
+    }
+
+    &__name,
+    &__value {
+      padding: 0;
+    }
+
+    &__name {
+      font-size: 14px;
+    }
+
+    &__value {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+  }
+}
