@@ -33,21 +33,23 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <Button className="header__button" to={ROUTES.loan}>
-          Online Bank
-        </Button>
-        <button
-          className={`header__burger${isMenuOpen ? ' header__burger--open' : ''}`}
-          type="button"
-          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={isMenuOpen}
-          aria-controls="header-nav"
-          onClick={() => setIsMenuOpen((value) => !value)}
-        >
-          <span className="header__burger-line" />
-          <span className="header__burger-line" />
-          <span className="header__burger-line" />
-        </button>
+        <div className="header__actions">
+          <Button className="header__button" to={ROUTES.loan}>
+            Online Bank
+          </Button>
+          <button
+            className={`header__burger${isMenuOpen ? ' header__burger--open' : ''}`}
+            type="button"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="header-nav"
+            onClick={() => setIsMenuOpen((value) => !value)}
+          >
+            <span className="header__burger-line" />
+            <span className="header__burger-line" />
+            <span className="header__burger-line" />
+          </button>
+        </div>
       </div>
     </header>
   )

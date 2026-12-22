@@ -1,9 +1,21 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { LoanRoute } from './LoanRoute'
+import { Loader } from '@/shared/ui'
+import { Layout } from '../layout'
 import { ROUTES } from './routes'
 
 export const router = createBrowserRouter([
-  { path: ROUTES.home, element: <Navigate to={ROUTES.loan} replace /> },
-  { path: ROUTES.loan, element: <LoanRoute /> },
-  { path: '*', element: <Navigate to={ROUTES.loan} replace /> },
+  {
+    Component: Layout,
+    HydrateFallback: Loader,
+    children: [
+      { index: true, element: <Navigate to={ROUTES.loan} replace /> },
+      {
+        path: ROUTES.loan,
+        lazy: {
+          Component: () => import('@/pages/LoanPage').then((module) => module.default),
+        },
+      },
+      { path: '*', element: <Navigate to={ROUTES.loan} replace /> },
+    ],
+  },
 ])

@@ -1,6 +1,6 @@
 @use '@/app/styles/variables' as *;
 
-.loan-page {
+.layout {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -12,5 +12,15 @@
   &__container {
     width: min(100% - #{$container-padding * 2}, $container-width);
     margin: 0 auto;
+  }
+
+  &__loader {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(245, 244, 255, 0.75);
   }
 }

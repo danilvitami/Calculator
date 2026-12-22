@@ -1,6 +1,7 @@
 export { Accordion } from './Accordion'
 export type { AccordionItem } from './Accordion'
 export { Button } from './Button'
+export { DatePicker } from './DatePicker'
 export { Input } from './Input'
 export type { FieldStatus } from './Input'
 export { Label } from './Label'

@@ -26,7 +26,8 @@ http://localhost:5173/loan
 ```text
 src/
 ├── app/
-│   ├── router/       маршруты, константы путей, ленивый маршрут страницы
+│   ├── layout/       общий layout: шапка, main с Outlet, подвал и индикатор переходов
+│   ├── router/       маршруты, константы путей, ленивое подключение страницы
 │   └── styles/       переменные SCSS и глобальные стили
 ├── pages/
 │   └── LoanPage/     страница кредита и её секции
@@ -38,5 +39,5 @@ src/
 │   └── LoanForm/     форма заявки, валидация и состояния полей
 └── shared/
     ├── assets/       иконки и изображения
-    └── ui/           Button, Input, Label, Select, Tooltip, Accordion, Loader
+    └── ui/           Button, Input, DatePicker, Label, Select, Tooltip, Accordion, Loader
 ```

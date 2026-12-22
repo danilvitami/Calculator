@@ -75,12 +75,33 @@
 
 @media (max-width: 1250px) {
   .hero {
+    &__content {
+      max-width: calc(100% - 320px);
+    }
+
     &__card {
-      display: none;
+      right: 32px;
+      width: 280px;
     }
 
     &__title {
       font-size: 44px;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .hero {
+    &__content {
+      max-width: 100%;
+    }
+
+    &__card {
+      position: static;
+      width: 300px;
+      max-width: 100%;
+      margin: 28px auto 0;
+      transform: none;
     }
   }
 }
@@ -135,6 +156,11 @@
       height: 46px;
       margin-top: 24px;
       font-size: 14px;
+    }
+
+    &__card {
+      width: 240px;
+      margin-top: 24px;
     }
   }
 }

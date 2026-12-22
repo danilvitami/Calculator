@@ -45,6 +45,13 @@
     }
   }
 
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
   &__button {
     height: 50px;
     padding: 0 18px;
@@ -93,6 +100,10 @@
 
 @media (max-width: 900px) {
   .header {
+    &__actions {
+      margin-left: auto;
+    }
+
     &__burger {
       display: flex;
     }
@@ -127,13 +138,17 @@
 @media (max-width: 560px) {
   .header {
     &__container {
-      gap: 10px;
+      gap: 8px;
       min-height: 72px;
       padding: 14px 0;
     }
 
     &__logo {
       font-size: 20px;
+    }
+
+    &__actions {
+      gap: 8px;
     }
 
     &__button {
@@ -146,6 +161,32 @@
       width: 36px;
       height: 36px;
       flex-shrink: 0;
+    }
+  }
+}
+
+@media (max-width: 350px) {
+  .header {
+    &__container {
+      gap: 6px;
+    }
+
+    &__logo {
+      font-size: 18px;
+    }
+
+    &__actions {
+      gap: 6px;
+    }
+
+    &__button {
+      padding: 0 10px;
+      font-size: 11px;
+    }
+
+    &__burger {
+      width: 32px;
+      height: 32px;
     }
   }
 }

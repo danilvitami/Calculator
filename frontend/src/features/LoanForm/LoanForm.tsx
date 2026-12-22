@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent, CSSProperties, FormEvent } from 'react'
-import { Button, Input, Label, Select } from '@/shared/ui'
+import { Button, DatePicker, Input, Label, Select } from '@/shared/ui'
 import type { FieldStatus } from '@/shared/ui'
 import './LoanForm.scss'
 import { FIELD_NAMES, INITIAL_VALUES, validateField, validateForm } from './validation'
@@ -19,6 +19,21 @@ const termOptions = TERMS.map((term) => ({
 const formatMoney = (value: number) => `${value.toLocaleString('ru-RU')} ₽`
 const getFieldId = (name: keyof LoanFormValues) => `loan-form-${name}`
 const getErrorId = (name: keyof LoanFormValues) => `loan-form-${name}-error`
+
+const PASSPORT_LIMITS: Partial<Record<keyof LoanFormValues, number>> = {
+  passportSeries: 4,
+  passportNumber: 6,
+}
+
+const normalizeValue = (name: keyof LoanFormValues, value: string) => {
+  const limit = PASSPORT_LIMITS[name]
+
+  if (!limit) {
+    return value
+  }
+
+  return value.replace(/\D/g, '').slice(0, limit)
+}
 
 export function LoanForm() {
   const [amount, setAmount] = useState(150000)
@@ -45,7 +60,8 @@ export function LoanForm() {
   }
 
   const handleChange = (name: keyof LoanFormValues, value: string) => {
-    const nextValues = { ...values, [name]: value }
+    const normalizedValue = normalizeValue(name, value)
+    const nextValues = { ...values, [name]: normalizedValue }
     setValues(nextValues)
 
     if (touched[name] || submitted) {
@@ -239,7 +255,7 @@ export function LoanForm() {
             <Label htmlFor={getFieldId('birthdate')} required>
               Your date of birth
             </Label>
-            <Input
+            <DatePicker
               id={getFieldId('birthdate')}
               name="birthdate"
               value={values.birthdate}
@@ -247,7 +263,7 @@ export function LoanForm() {
               status={getStatus('birthdate')}
               required
               describedBy={errors.birthdate ? getErrorId('birthdate') : undefined}
-              onChange={handleInputChange('birthdate')}
+              onChange={(value) => handleChange('birthdate', value)}
               onBlur={() => handleBlur('birthdate')}
             />
             {errors.birthdate && (
