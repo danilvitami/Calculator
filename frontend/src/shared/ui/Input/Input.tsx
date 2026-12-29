@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, Ref } from 'react'
 import errorIcon from '@/shared/assets/icons/error-circle.svg'
 import successIcon from '@/shared/assets/icons/success-circle.svg'
 import './Input.scss'
@@ -16,6 +16,7 @@ type InputProps = {
   maxLength?: number
   required?: boolean
   describedBy?: string
+  inputRef?: Ref<HTMLInputElement>
   onChange: (event: ChangeEvent<HTMLInputElement>) => void
   onBlur: () => void
 }
@@ -31,12 +32,14 @@ export function Input({
   maxLength,
   required = false,
   describedBy,
+  inputRef,
   onChange,
   onBlur,
 }: InputProps) {
   return (
     <span className={`input input--${status}`}>
       <input
+        ref={inputRef}
         id={id}
         className="input__field"
         type={type}

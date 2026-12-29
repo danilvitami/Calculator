@@ -1,12 +1,13 @@
 # NeoBank — Loan Page
 
-Вёрстка страницы кредита по макету NeoBank (MVP3).
+Страница кредита по макету NeoBank с интерактивными компонентами и формой прескоринга (MVP4).
 
 ## Стек
 
 - React 19, TypeScript, SCSS (БЭМ)
 - Сборка — Vite
 - Маршрутизация — React Router
+- Работа с формами — React Hook Form
 - Линтер и форматтер — ESLint + Prettier
 
 ## Запуск
@@ -36,8 +37,8 @@ src/
 │   ├── Header/       шапка и мобильное меню
 │   └── Footer/       подвал
 ├── features/
-│   └── LoanForm/     форма заявки, валидация и состояния полей
+│   └── LoanForm/     форма прескоринга, валидация и состояния полей
 └── shared/
     ├── assets/       иконки и изображения
-    └── ui/           Button, Input, DatePicker, Label, Select, Tooltip, Accordion, Loader
+    └── ui/           Button, Input, DatePicker, Label, Select, Tooltip, Accordion, Divider, Loader
 ```

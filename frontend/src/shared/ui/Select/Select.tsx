@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, Ref } from 'react'
 import chevronIcon from '@/shared/assets/icons/chevron-down.svg'
 import './Select.scss'
 
@@ -13,6 +13,7 @@ type SelectProps = {
   value: string
   options: SelectOption[]
   required?: boolean
+  selectRef?: Ref<HTMLSelectElement>
   onChange: (event: ChangeEvent<HTMLSelectElement>) => void
   onBlur: () => void
 }
@@ -23,12 +24,14 @@ export function Select({
   value,
   options,
   required = false,
+  selectRef,
   onChange,
   onBlur,
 }: SelectProps) {
   return (
     <span className="select">
       <select
+        ref={selectRef}
         id={id}
         className="select__field"
         name={name}

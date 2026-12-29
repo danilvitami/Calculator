@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { ChangeEvent, KeyboardEvent } from 'react'
+import type { ChangeEvent, KeyboardEvent, Ref } from 'react'
 import errorIcon from '@/shared/assets/icons/error-circle.svg'
 import successIcon from '@/shared/assets/icons/success-circle.svg'
 import type { FieldStatus } from '../Input'
@@ -13,6 +13,7 @@ type DatePickerProps = {
   status?: FieldStatus
   required?: boolean
   describedBy?: string
+  inputRef?: Ref<HTMLInputElement>
   onChange: (value: string) => void
   onBlur: () => void
 }
@@ -45,6 +46,7 @@ export function DatePicker({
   status = 'default',
   required = false,
   describedBy,
+  inputRef,
   onChange,
   onBlur,
 }: DatePickerProps) {
@@ -86,6 +88,7 @@ export function DatePicker({
   return (
     <span className={`date-picker date-picker--${status}`}>
       <input
+        ref={inputRef}
         id={id}
         className="date-picker__field"
         type="text"
