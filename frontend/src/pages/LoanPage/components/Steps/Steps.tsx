@@ -1,3 +1,4 @@
+import { Divider } from '@/shared/ui'
 import './Steps.scss'
 
 const steps = [
@@ -15,7 +16,7 @@ export function Steps() {
           <li className="steps__item" key={step}>
             <div className="steps__top">
               <span className="steps__number">{index + 1}</span>
-              <span className="steps__line" />
+              <Divider className="steps__line" />
             </div>
             <p className="steps__text">{step}</p>
           </li>

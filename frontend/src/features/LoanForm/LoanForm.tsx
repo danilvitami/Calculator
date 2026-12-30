@@ -1,15 +1,10 @@
-import { useState } from 'react'
-import type { ChangeEvent, CSSProperties, FormEvent } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 import { Button, DatePicker, Input, Label, Select } from '@/shared/ui'
 import type { FieldStatus } from '@/shared/ui'
 import './LoanForm.scss'
-import { FIELD_NAMES, INITIAL_VALUES, validateField, validateForm } from './validation'
-import type { LoanFormErrors, LoanFormValues } from './validation'
-
-const TERMS = [6, 12, 18, 24]
-const MIN_AMOUNT = 15000
-const MAX_AMOUNT = 600000
-const STEP_AMOUNT = 1000
+import { AmountField } from './AmountField'
+import { INITIAL_VALUES, TERMS, validateFieldRule } from './validation'
+import type { LoanFormValues } from './validation'
 
 const termOptions = TERMS.map((term) => ({
   value: String(term),
@@ -36,113 +31,51 @@ const normalizeValue = (name: keyof LoanFormValues, value: string) => {
 }
 
 export function LoanForm() {
-  const [amount, setAmount] = useState(150000)
-  const [values, setValues] = useState<LoanFormValues>(INITIAL_VALUES)
-  const [errors, setErrors] = useState<LoanFormErrors>({})
-  const [touched, setTouched] = useState<Partial<Record<keyof LoanFormValues, boolean>>>({})
-  const [submitted, setSubmitted] = useState(false)
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { errors, touchedFields, isSubmitted },
+  } = useForm<LoanFormValues>({
+    defaultValues: INITIAL_VALUES,
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
+  })
 
-  const progress = ((amount - MIN_AMOUNT) / (MAX_AMOUNT - MIN_AMOUNT)) * 100
-  const rangeStyle = { '--progress': `${progress}%` } as CSSProperties
-
-  const updateError = (name: keyof LoanFormValues, error?: string) => {
-    setErrors((current) => {
-      const next = { ...current }
-
-      if (error) {
-        next[name] = error
-      } else {
-        delete next[name]
-      }
-
-      return next
-    })
-  }
-
-  const handleChange = (name: keyof LoanFormValues, value: string) => {
-    const normalizedValue = normalizeValue(name, value)
-    const nextValues = { ...values, [name]: normalizedValue }
-    setValues(nextValues)
-
-    if (touched[name] || submitted) {
-      updateError(name, validateField(name, nextValues))
-    }
-  }
-
-  const handleBlur = (name: keyof LoanFormValues) => {
-    setTouched((current) => ({ ...current, [name]: true }))
-    updateError(name, validateField(name, values))
-  }
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setErrors(validateForm(values))
-    setSubmitted(true)
-    setTouched((current) => {
-      const next = { ...current }
-      FIELD_NAMES.forEach((name) => {
-        next[name] = true
-      })
-      return next
-    })
-  }
+  const values = watch()
+  const amountNumber = Number(values.amount)
+  const chosenAmount =
+    values.amount.trim() !== '' && Number.isFinite(amountNumber) ? amountNumber : 0
 
   const getStatus = (name: keyof LoanFormValues): FieldStatus => {
     if (errors[name]) {
       return 'error'
     }
 
-    if (name === 'term') {
+    if (name === 'term' || name === 'amount') {
       return 'default'
     }
 
-    if ((touched[name] || submitted) && values[name].trim() !== '') {
+    if ((touchedFields[name] || isSubmitted) && values[name].trim() !== '') {
       return 'success'
     }
 
     return 'default'
   }
 
-  const handleInputChange =
-    (name: keyof LoanFormValues) => (event: ChangeEvent<HTMLInputElement>) => {
-      handleChange(name, event.target.value)
-    }
-
-  const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    handleChange('term', event.target.value)
-  }
-
   return (
-    <form className="loan-form" id="apply" onSubmit={handleSubmit} noValidate>
+    <form className="loan-form" id="apply" onSubmit={handleSubmit(() => undefined)} noValidate>
       <div className="loan-form__top">
         <div className="loan-form__top-left">
           <div className="loan-form__head">
             <h2 className="loan-form__title">Customize your card</h2>
             <span className="loan-form__step">Step 1 of 5</span>
           </div>
-          <div className="loan-form__amount">
-            <p className="loan-form__label">Select amount</p>
-            <p className="loan-form__amount-value">{amount.toLocaleString('ru-RU')}</p>
-            <input
-              className="loan-form__range"
-              type="range"
-              min={MIN_AMOUNT}
-              max={MAX_AMOUNT}
-              step={STEP_AMOUNT}
-              value={amount}
-              style={rangeStyle}
-              aria-label="Select amount"
-              onChange={(event) => setAmount(Number(event.target.value))}
-            />
-            <div className="loan-form__range-labels">
-              <span>{MIN_AMOUNT.toLocaleString('ru-RU')}</span>
-              <span>{MAX_AMOUNT.toLocaleString('ru-RU')}</span>
-            </div>
-          </div>
+          <AmountField control={control} error={errors.amount?.message} />
         </div>
         <div className="loan-form__chosen">
           <p className="loan-form__chosen-title">You have chosen the amount</p>
-          <p className="loan-form__chosen-value">{formatMoney(amount)}</p>
+          <p className="loan-form__chosen-value">{formatMoney(chosenAmount)}</p>
         </div>
       </div>
 
@@ -154,19 +87,18 @@ export function LoanForm() {
               Your last name
             </Label>
             <Input
+              control={control}
               id={getFieldId('lastName')}
               name="lastName"
-              value={values.lastName}
+              rules={{ validate: validateFieldRule('lastName') }}
               placeholder="For Example Doe"
               status={getStatus('lastName')}
               required
               describedBy={errors.lastName ? getErrorId('lastName') : undefined}
-              onChange={handleInputChange('lastName')}
-              onBlur={() => handleBlur('lastName')}
             />
             {errors.lastName && (
               <p className="loan-form__error" id={getErrorId('lastName')}>
-                {errors.lastName}
+                {errors.lastName.message}
               </p>
             )}
           </div>
@@ -176,19 +108,18 @@ export function LoanForm() {
               Your first name
             </Label>
             <Input
+              control={control}
               id={getFieldId('firstName')}
               name="firstName"
-              value={values.firstName}
+              rules={{ validate: validateFieldRule('firstName') }}
               placeholder="For Example Jhon"
               status={getStatus('firstName')}
               required
               describedBy={errors.firstName ? getErrorId('firstName') : undefined}
-              onChange={handleInputChange('firstName')}
-              onBlur={() => handleBlur('firstName')}
             />
             {errors.firstName && (
               <p className="loan-form__error" id={getErrorId('firstName')}>
-                {errors.firstName}
+                {errors.firstName.message}
               </p>
             )}
           </div>
@@ -196,18 +127,17 @@ export function LoanForm() {
           <div className="loan-form__field">
             <Label htmlFor={getFieldId('middleName')}>Your patronymic</Label>
             <Input
+              control={control}
               id={getFieldId('middleName')}
               name="middleName"
-              value={values.middleName}
+              rules={{ validate: validateFieldRule('middleName') }}
               placeholder="For Example Victorovich"
               status={getStatus('middleName')}
               describedBy={errors.middleName ? getErrorId('middleName') : undefined}
-              onChange={handleInputChange('middleName')}
-              onBlur={() => handleBlur('middleName')}
             />
             {errors.middleName && (
               <p className="loan-form__error" id={getErrorId('middleName')}>
-                {errors.middleName}
+                {errors.middleName.message}
               </p>
             )}
           </div>
@@ -216,15 +146,28 @@ export function LoanForm() {
             <Label htmlFor={getFieldId('term')} required>
               Select term
             </Label>
-            <Select
-              id={getFieldId('term')}
+            <Controller
+              control={control}
               name="term"
-              value={values.term}
-              options={termOptions}
-              required
-              onChange={handleSelectChange}
-              onBlur={() => handleBlur('term')}
+              rules={{ validate: validateFieldRule('term') }}
+              render={({ field }) => (
+                <Select
+                  id={getFieldId('term')}
+                  name={field.name}
+                  value={field.value}
+                  options={termOptions}
+                  required
+                  selectRef={field.ref}
+                  onChange={(event) => field.onChange(event.target.value)}
+                  onBlur={field.onBlur}
+                />
+              )}
             />
+            {errors.term && (
+              <p className="loan-form__error" id={getErrorId('term')}>
+                {errors.term.message}
+              </p>
+            )}
           </div>
 
           <div className="loan-form__field">
@@ -232,21 +175,20 @@ export function LoanForm() {
               Your email
             </Label>
             <Input
+              control={control}
               id={getFieldId('email')}
               name="email"
+              rules={{ validate: validateFieldRule('email') }}
               type="email"
-              value={values.email}
               placeholder="test@gmail.com"
               status={getStatus('email')}
               inputMode="email"
               required
               describedBy={errors.email ? getErrorId('email') : undefined}
-              onChange={handleInputChange('email')}
-              onBlur={() => handleBlur('email')}
             />
             {errors.email && (
               <p className="loan-form__error" id={getErrorId('email')}>
-                {errors.email}
+                {errors.email.message}
               </p>
             )}
           </div>
@@ -255,20 +197,28 @@ export function LoanForm() {
             <Label htmlFor={getFieldId('birthdate')} required>
               Your date of birth
             </Label>
-            <DatePicker
-              id={getFieldId('birthdate')}
+            <Controller
+              control={control}
               name="birthdate"
-              value={values.birthdate}
-              placeholder="Select Date and Time"
-              status={getStatus('birthdate')}
-              required
-              describedBy={errors.birthdate ? getErrorId('birthdate') : undefined}
-              onChange={(value) => handleChange('birthdate', value)}
-              onBlur={() => handleBlur('birthdate')}
+              rules={{ validate: validateFieldRule('birthdate') }}
+              render={({ field }) => (
+                <DatePicker
+                  id={getFieldId('birthdate')}
+                  name={field.name}
+                  value={field.value}
+                  placeholder="Select Date and Time"
+                  status={getStatus('birthdate')}
+                  required
+                  inputRef={field.ref}
+                  describedBy={errors.birthdate ? getErrorId('birthdate') : undefined}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
             />
             {errors.birthdate && (
               <p className="loan-form__error" id={getErrorId('birthdate')}>
-                {errors.birthdate}
+                {errors.birthdate.message}
               </p>
             )}
           </div>
@@ -278,21 +228,21 @@ export function LoanForm() {
               Your passport series
             </Label>
             <Input
+              control={control}
               id={getFieldId('passportSeries')}
               name="passportSeries"
-              value={values.passportSeries}
+              rules={{ validate: validateFieldRule('passportSeries') }}
               placeholder="0000"
               status={getStatus('passportSeries')}
               inputMode="numeric"
               maxLength={4}
               required
+              normalize={(value) => normalizeValue('passportSeries', value)}
               describedBy={errors.passportSeries ? getErrorId('passportSeries') : undefined}
-              onChange={handleInputChange('passportSeries')}
-              onBlur={() => handleBlur('passportSeries')}
             />
             {errors.passportSeries && (
               <p className="loan-form__error" id={getErrorId('passportSeries')}>
-                {errors.passportSeries}
+                {errors.passportSeries.message}
               </p>
             )}
           </div>
@@ -302,21 +252,21 @@ export function LoanForm() {
               Your passport number
             </Label>
             <Input
+              control={control}
               id={getFieldId('passportNumber')}
               name="passportNumber"
-              value={values.passportNumber}
+              rules={{ validate: validateFieldRule('passportNumber') }}
               placeholder="000000"
               status={getStatus('passportNumber')}
               inputMode="numeric"
               maxLength={6}
               required
+              normalize={(value) => normalizeValue('passportNumber', value)}
               describedBy={errors.passportNumber ? getErrorId('passportNumber') : undefined}
-              onChange={handleInputChange('passportNumber')}
-              onBlur={() => handleBlur('passportNumber')}
             />
             {errors.passportNumber && (
               <p className="loan-form__error" id={getErrorId('passportNumber')}>
-                {errors.passportNumber}
+                {errors.passportNumber.message}
               </p>
             )}
           </div>
