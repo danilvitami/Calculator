@@ -207,3 +207,9 @@ export function validateForm(values: LoanFormValues): LoanFormErrors {
 
   return errors
 }
+
+export const validateFieldRule =
+  (name: keyof LoanFormValues) => (value: string, formValues: LoanFormValues) => {
+    const formValuesWithValue = { ...formValues, [name]: value }
+    return validateField(name, formValuesWithValue) ?? true
+  }

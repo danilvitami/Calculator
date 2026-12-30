@@ -8,7 +8,7 @@ import './Tabs.scss'
 
 const tabs = ['About card', 'Rates and conditions', 'Cashback', 'FAQ']
 
-export function Tabs() {
+export const Tabs = () => {
   const [active, setActive] = useState(tabs[0])
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const activeIndex = tabs.indexOf(active)
